@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-pink-50 min-h-screen relative overflow-x-hidden">
+
+  <header class="bg-rose-600 text-white py-4 shadow-md flex justify-between items-center px-6">
+    <h1 class="text-2xl font-bold">
+      <a href="index.html">CycleCare Dashboard</a>
+    </h1>
+    <button id="logoutBtn" class="bg-white text-rose-600 px-4 py-2 rounded-lg hover:bg-rose-100 transition">
+      Logout
+    </button>
+  </header>
+
+
+  <main class="max-w-4xl mx-auto p-8">
+    <h2 class="text-3xl font-bold text-rose-700 mb-6">
+      Welcome, <span id="userName"></span> 
+    </h2>
+
+    <div class="bg-white shadow-md rounded-2xl p-6 mb-8">
+      <h3 class="text-xl font-semibold mb-4 text-rose-600">Track Your Cycle</h3>
+      <form id="cycleForm" class="space-y-4">
+        <label class="block text-sm font-medium text-gray-700">Last Period Start Date:</label>
+        <input type="date" id="lastPeriod" class="p-3 border rounded-lg w-full" required />
+
+        <label class="block text-sm font-medium text-gray-700">Average Cycle Length (days):</label>
+        <input type="number" id="cycleLength" placeholder="e.g., 28" class="p-3 border rounded-lg w-full" required />
+
+        <button type="submit"
+          class="bg-rose-600 hover:bg-rose-700 text-white py-3 px-6 rounded-lg transition w-full font-semibold">
+          Calculate Next Cycle
+        </button>
+      </form>
+    </div>
+
+    <div id="result" class="text-lg text-gray-700"></div>
+  </main>
+
+
+  <div id="alertBox" class="hidden fixed inset-0 bg-black/40 flex justify-center items-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm text-center animate-fadeIn">
+      <h3 id="alertTitle" class="text-2xl font-bold text-rose-600 mb-2">Reminder </h3>
+      <p id="alertMessage" class="text-gray-700 mb-6"></p>
+      <button id="closeAlert"
+        class="bg-rose-600 text-white px-6 py-2 rounded-lg hover:bg-rose-700 transition font-semibold">
+        OK
+      </button>
+    </div>
+  </div>
+
+  
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+  </style>
+
+  
+  <script>
+    
+    const user = JSON.parse(localStorage.getItem("cyclecareUser"));
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+    if (!isLoggedIn) window.location.href = "login.html";
+    document.getElementById("userName").textContent = user.name;
+
+   
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("isLoggedIn");
+      window.location.href = "login.html";
+    });
+
+   
+    function showAlert(message, title = "Reminder ") {
+      document.getElementById("alertTitle").textContent = title;
+      document.getElementById("alertMessage").textContent = message;
+      document.getElementById("alertBox").classList.remove("hidden");
+    }
+
+    document.getElementById("closeAlert").addEventListener("click", () => {
+      document.getElementById("alertBox").classList.add("hidden");
+    });
+
+    // --- Handle cycle calculation ---
+    document.getElementById("cycleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const lastPeriod = new Date(document.getElementById("lastPeriod").value);
+      const cycleLength = parseInt(document.getElementById("cycleLength").value);
+
+      if (!lastPeriod || !cycleLength || cycleLength < 20 || cycleLength > 40) {
+        showAlert("Please enter a valid date and cycle length between 20–40 days.", "Invalid Input ");
+        return;
+      }
+
+      const nextPeriod = new Date(lastPeriod);
+      nextPeriod.setDate(lastPeriod.getDate() + cycleLength);
+
+      const ovulationDate = new Date(nextPeriod);
+      ovulationDate.setDate(nextPeriod.getDate() - 14);
+
+      const fertileStart = new Date(ovulationDate);
+      fertileStart.setDate(ovulationDate.getDate() - 5);
+
+      const today = new Date();
+      const daysLeft = Math.ceil((nextPeriod - today) / (1000 * 60 * 60 * 24));
+
+      if (daysLeft <= 5 && daysLeft > 0) {
+        showAlert(` Your period is due in ${daysLeft} day(s)! Stay prepared with your sanitary supplies `);
+      } else if (daysLeft === 0) {
+        showAlert("Your period is expected to start today. Take care, stay hydrated, and rest well ");
+      }
+
+      document.getElementById("result").innerHTML = `
+        <div class="bg-white p-6 rounded-2xl shadow-md mt-6 animate-fadeIn">
+          <p>Your last period started on <strong>${lastPeriod.toDateString()}</strong>.</p>
+          <p>Your next expected period is on <strong>${nextPeriod.toDateString()}</strong>.</p>
+          <p>Your ovulation date is around <strong>${ovulationDate.toDateString()}</strong>.</p>
+          <p>Your fertile window is from 
+            <strong>${fertileStart.toDateString()}</strong> 
+            to <strong>${ovulationDate.toDateString()}</strong>.
+          </p>
+          <p class="text-rose-600 mt-2 font-semibold">Stay aware and take care </p>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignUp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-50 flex items-center justify-center min-h-screen">
+  <div class="bg-white shadow-xl rounded-2xl p-8 max-w-md w-full">
+    <h2 class="text-3xl font-bold text-rose-600 mb-6 text-center">Create Account</h2>
+
+    <form id="signupForm" class="space-y-4">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Full Name <span class="text-red-500">*</span>
+      </label>
+      <input type="text" id="fullname" placeholder="Full Name" class="w-full p-3 border rounded-lg" required>
+
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Email <span class="text-red-500">*</span>
+      </label>
+      <input type="email" id="email" placeholder="Email" class="w-full p-3 border rounded-lg" required>
+
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Password <span class="text-red-500">*</span>
+      </label>
+      <input type="password" id="password" placeholder="Password" class="w-full p-3 border rounded-lg" required>
+
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Tel (Optional)
+      </label>
+      <input type="tel" id="tel" placeholder="Phone Number" class="w-full p-3 border rounded-lg">
+
+      <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white py-3 w-full rounded-lg transition">
+        Sign Up
+      </button>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">
+      Already have an account?
+      <a href="login.html" class="text-rose-500 font-semibold">Login</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const user = {
+        name: document.getElementById("fullname").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        tel: document.getElementById("tel").value
+      };
+
+      localStorage.setItem("cyclecareUser", JSON.stringify(user));
+      localStorage.setItem("isLoggedIn", "true");
+
+      alert("Account created successfully!");
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>
